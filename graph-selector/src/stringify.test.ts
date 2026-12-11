@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { parse } from "./parse";
 import { stringify } from "./stringify";
 
 describe("stringify", () => {
@@ -10,6 +11,16 @@ describe("stringify", () => {
         edges: [],
       }),
     ).toBe("");
+  });
+
+  it("preserves parsed node and edge classes and attributes", () => {
+    const graph = parse(
+      "a #source.first.second[count=4]\n  #edge.link.active[weight=2] goes to: b",
+    );
+    const result = parse(stringify(graph));
+
+    expect(result.nodes[0]?.data).toEqual(graph.nodes[0]?.data);
+    expect(result.edges[0]?.data).toEqual(graph.edges[0]?.data);
   });
 
   it("should stringify a node", () => {

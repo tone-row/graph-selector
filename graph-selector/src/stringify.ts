@@ -32,12 +32,7 @@ export function stringify(graph: Graph, options: StringifyOptions = defaultOptio
     }
 
     // Only include classes if there are any
-    let classesStr = "";
-    if (node.classes)
-      classesStr = node.classes
-        .split(" ")
-        .map((c) => `.${c}`)
-        .join("");
+    const classesStr = stringifyClasses(node.classes);
 
     // Only include data if there is any
     const data = stringifyData(node);
@@ -86,13 +81,7 @@ export function stringify(graph: Graph, options: StringifyOptions = defaultOptio
         id = `#${edge.id}`;
       }
 
-      let classes = "";
-      if (edge.classes) {
-        classes = edge.classes
-          .split(" ")
-          .map((c) => `.${c}`)
-          .join("");
-      }
+      const classes = stringifyClasses(edge.classes);
 
       const data = stringifyData(edge);
 
@@ -142,6 +131,15 @@ export function stringifyData(data: Record<string, string | number | boolean>) {
       throw new Error(`Invalid data type for property "${key}": ${typeof value}`);
     })
     .filter(Boolean)
+    .join("");
+}
+
+function stringifyClasses(classes: string) {
+  if (!classes || classes.startsWith(".")) return classes;
+
+  return classes
+    .split(" ")
+    .map((c) => `.${c}`)
     .join("");
 }
 
