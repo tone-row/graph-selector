@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { parse } from "./parse";
+import { stringify } from "./stringify";
 
 describe("parse", () => {
   test("it returns nodes and edges", () => {
@@ -668,4 +669,22 @@ Sprint #sprint {
     const result = parse(`foo #x bar\nb #yy`);
     expect(result.nodes.map((n) => n.data.id)).toEqual(["x", "yy"]);
   });
+});
+
+test("parsing a stringified graph preserves URL labels and metadata", () => {
+  const graph = parse(
+    "Visit https://example.com/a #u[k=1]\n  #link[active] Open: (#v)\nDestination #v",
+  );
+  const result = parse(stringify(graph));
+
+  expect(graph.nodes[0]?.data).toMatchObject({
+    id: "u",
+    label: "Visit https://example.com/a",
+    k: 1,
+  });
+  expect(graph.edges[0]?.data).toMatchObject({ id: "link", label: "Open", active: true });
+  expect(result.nodes.map(({ data }) => data)).toEqual(graph.nodes.map(({ data }) => data));
+  expect(result.edges.map(({ source, target, data }) => ({ source, target, data }))).toEqual(
+    graph.edges.map(({ source, target, data }) => ({ source, target, data })),
+  );
 });

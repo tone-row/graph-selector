@@ -23,7 +23,7 @@ export function stringify(graph: Graph, options: StringifyOptions = defaultOptio
   // Loop over nodes
   for (const { data: node } of graph.nodes) {
     // Escape label
-    const labelStr = escapeLabel(node.label);
+    const labelStr = escapeLabel(node.label).replace(/\/\//g, "\\/\\/");
 
     // Only include ID if it's not the same as the label
     let idStr = "";
